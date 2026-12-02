@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "FleetPro Driver",
+    "slug": "fleetpro-driver",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fleetpro.driver"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#070b14",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.fleetpro.driver"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow FleetPro to take photos of expense receipts.",
+          "photosPermission": "Allow FleetPro to attach receipt photos from your gallery."
+        }
+      ],
+      "expo-font",
+      "expo-sharing",
+      "@react-native-community/datetimepicker"
+    ],
+    "scheme": "fleetpro",
+    "backgroundColor": "#070b14"
+  }
+}

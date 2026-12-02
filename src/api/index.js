@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { request } from './client';
+import { appendGeo, getPosition } from '../location';
 
 /*
  * Every backend endpoint the app uses (driver + dispatcher). Screens never call fetch() directly.
@@ -60,8 +61,8 @@ export const trips = {
   resume: (id) => request(`/trips/${id}/resume`, { method: 'PATCH' }),
   complete: async (id, endingOdometer, photo) =>
     request(`/trips/${id}/complete`, { method: 'PATCH', body: await odometerForm('endingOdometer', endingOdometer, photo), timeout: 90000 }),
-  // eventType: note | location | delay | fuel | issue
-  addEvent: (id, event) => request(`/trips/${id}/events`, { method: 'PATCH', body: event }),
+  // eventType: note | location | delay | fuel | issue — the phone's location is attached when available
+  addEvent: async (id, event) => request(`/trips/${id}/events`, { method: 'PATCH', body: { ...event, geo: (await getPosition()) || undefined } }),
 };
 
 // ---- Expenses ----------------------------------------------------------
@@ -72,7 +73,12 @@ export const expenses = {
    * fields: { trip, category, amount, description?, fuelLitres?, expenseDate? }
    * photos: [{ uri, name, type }] from the camera / gallery
    */
-  submit: async (fields, photos = []) => request('/expenses', { method: 'POST', body: await toForm(fields, photos), timeout: 90000 }),
+  // The phone's location goes with a new expense (required when Settings → Fraud checks → "Require location" is on)
+  submit: async (fields, photos = []) => {
+    const form = await toForm(fields, photos);
+    appendGeo(form, await getPosition());
+    return request('/expenses', { method: 'POST', body: form, timeout: 90000 });
+  },
   resubmit: async (id, fields, photos = []) =>
     request(`/expenses/${id}`, { method: 'PUT', body: await toForm(fields, photos), timeout: 90000 }),
 };
@@ -88,10 +94,12 @@ async function appendPhoto(form, field, p) {
   }
 }
 
+// Start / complete: reading + odometer photo + the phone's location (fraud checks)
 async function odometerForm(field, value, photo) {
   const form = new FormData();
   form.append(field, String(value));
   if (photo) await appendPhoto(form, 'photo', photo);
+  appendGeo(form, await getPosition());
   return form;
 }
 

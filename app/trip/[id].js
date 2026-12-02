@@ -465,6 +465,15 @@ export default function TripDetail() {
                     </Text>
                     {ev.location ? <Text style={{ marginTop: 2 }}>{ev.location}</Text> : null}
                     {ev.message ? <Text style={{ marginTop: 2 }}>{ev.message}</Text> : null}
+                    {ev.geo ? (
+                      <Text
+                        variant="faint"
+                        style={{ marginTop: 2, color: '#7dd3fc' }}
+                        onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${ev.geo.lat},${ev.geo.lng}`)}
+                      >
+                        {'\u{1F4CD}'} {ev.geo.place || 'Phone location'}
+                      </Text>
+                    ) : null}
                     <Text variant="faint" style={{ marginTop: 4 }}>
                       {formatDateTime(ev.at)}
                     </Text>
